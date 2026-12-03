@@ -69,7 +69,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _authorised(self):
         self.server.requests.append((self.command, self.path))
-        if self.headers.get("Authorization") != "Bearer " + TOKEN:
+        if self.headers.get("Authorization") != "Bearer " + self.server.token:
             self._send(401, {"ok": False, "error": "unauthorized"})
             return False
         return True
@@ -99,9 +99,10 @@ class Handler(BaseHTTPRequestHandler):
             self._send(404, {"ok": False, "error": "unknown_method", "requested": self.path.rsplit("/", 1)[-1]})
 
 
-def start():
+def start(token=TOKEN):
     """Start on a free port in a background thread. Returns the server."""
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    server.token = token  # the only bearer token this stub accepts
     server.requests = []  # (method, path) of every request, in order
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server

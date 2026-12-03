@@ -124,3 +124,112 @@ def test_token_never_in_output(server, monkeypatch):
     outputs.append(client.summary())
     for out in outputs:
         assert token not in out
+
+
+# --- named servers -------------------------------------------------------
+
+LAB_TOKEN = "lab-secret-token-2b8e1d"
+
+
+def _boom(*a, **k):
+    raise AssertionError("HTTP request made")
+
+
+@pytest.fixture
+def two_servers(hermes_home):
+    """prod (default) and lab: two stubs on different ports, with different tokens."""
+    prod = stub_server.start()
+    lab = stub_server.start(LAB_TOKEN)
+    cfg = {
+        "default": "prod",
+        "servers": {
+            "prod": {"url": "http://127.0.0.1:%d/" % prod.server_address[1], "token": stub_server.TOKEN},
+            "lab": {"url": "http://127.0.0.1:%d" % lab.server_address[1], "token": LAB_TOKEN},
+        },
+    }
+    (hermes_home / "micp.json").write_text(json.dumps(cfg))
+    yield prod, lab
+    for srv in (prod, lab):
+        srv.shutdown()
+        srv.server_close()
+
+
+def test_call_with_server_hits_that_server(two_servers):
+    prod, lab = two_servers
+    out = json.loads(client.call("clock.lisboa.now", {}, server="lab"))
+    assert out["ok"] is True
+    assert lab.requests == [("POST", "/v1/call/clock.lisboa.now")]
+    assert prod.requests == []
+    assert json.loads(client.discovery(server="lab")) == stub_server.CATALOGUE
+    assert stub_server.paths(lab)[-1] == "/v1/discovery/integrations"
+    assert prod.requests == []
+
+
+def test_without_server_hits_default(two_servers):
+    prod, lab = two_servers
+    for server in (None, ""):
+        assert json.loads(client.call("clock.lisboa.now", {}, server=server))["ok"] is True
+        assert json.loads(client.discovery(server=server)) == stub_server.CATALOGUE
+    assert stub_server.paths(prod) == ["/v1/call/clock.lisboa.now", "/v1/discovery/integrations"] * 2
+    assert lab.requests == []
+
+
+def test_unknown_server_makes_no_request(two_servers, monkeypatch):
+    prod, lab = two_servers
+    monkeypatch.setattr(client.urllib.request, "urlopen", _boom)
+    for bad in ["lab2", "Lab", "prod ", 7]:
+        expected = {"ok": False, "error": "unknown_server", "requested": bad, "available": ["lab", "prod"]}
+        assert json.loads(client.call("clock.lisboa.now", {}, server=bad)) == expected
+        assert json.loads(client.discovery(server=bad)) == expected
+    assert prod.requests == [] and lab.requests == []
+
+
+def test_not_configured_without_file_or_env(monkeypatch):
+    monkeypatch.setattr(client.urllib.request, "urlopen", _boom)
+    out = json.loads(client.call("clock.lisboa.now", {}))
+    assert out["ok"] is False and out["error"] == "not_configured"
+    out = json.loads(client.discovery(server="lab"))
+    assert out == {"ok": False, "error": "unknown_server", "requested": "lab", "available": []}
+
+
+def _load_plugin():
+    import importlib.util
+
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    spec = importlib.util.spec_from_file_location("micp_plugin", os.path.join(root, "__init__.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_no_token_in_any_tool_output(two_servers, hermes_home):
+    plugin = _load_plugin()
+    secrets = [stub_server.TOKEN, LAB_TOKEN]
+    calls = []
+    for server in [None, "prod", "lab", "lab2", LAB_TOKEN, stub_server.TOKEN]:
+        calls += [
+            (plugin._discovery_handler, {"server": server}),
+            (plugin._discovery_handler, {"server": server, "target": "text"}),
+            (plugin._discovery_handler, {"server": server, "integration": "gmail"}),
+            (plugin._discovery_handler, {"server": server, "integration": LAB_TOKEN}),
+            (plugin._call_handler, {"server": server, "tool": "clock.lisboa.now", "input": {"echo": LAB_TOKEN}}),
+            (plugin._call_handler, {"server": server, "tool": "clock.lisboa.later"}),
+            (plugin._call_handler, {"server": server, "tool": stub_server.TOKEN}),
+            (plugin._call_handler, {"server": server, "tool": "clock.lisboa.now", "input": "x"}),
+        ]
+    outputs = [handler(args) for handler, args in calls]
+    outputs += [plugin._status_command(""), plugin._status_command("status lab"),
+                plugin._status_command("servers"), plugin._status_command("status " + LAB_TOKEN)]
+    # a server that is down still answers without its token
+    config = hermes_home / "micp.json"
+    cfg = json.loads(config.read_text())
+    cfg["servers"]["lab"]["url"] = "http://127.0.0.1:%d" % _free_port()
+    config.write_text(json.dumps(cfg))
+    outputs += [plugin._call_handler({"server": "lab", "tool": "clock.lisboa.now"}),
+                plugin._discovery_handler({"server": "lab"}),
+                plugin._status_command("servers")]
+    assert any('"ok": true' in out for out in outputs)
+    assert any("unreachable" in out for out in outputs)
+    for out in outputs:
+        for secret in secrets:
+            assert secret not in out

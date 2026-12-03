@@ -1,3 +1,8 @@
+SERVER = {
+    "type": "string",
+    "description": "Server name, one of those listed in the tool description. Omit to use the default.",
+}
+
 MICP_DISCOVERY = {
     "name": "micp_discovery",
     "description": (
@@ -9,6 +14,7 @@ MICP_DISCOVERY = {
     "parameters": {
         "type": "object",
         "properties": {
+            "server": SERVER,
             "integration": {
                 "type": "string",
                 "description": "Integration name from the first level, e.g. gmail. Omit to list integrations.",
@@ -32,6 +38,7 @@ MICP_CALL = {
     "parameters": {
         "type": "object",
         "properties": {
+            "server": SERVER,
             "tool": {
                 "type": "string",
                 "description": "integration.account.method, e.g. gmail.elizeu.send",

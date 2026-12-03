@@ -44,10 +44,16 @@ def test_discovery_invalid_integration_makes_no_request(server, monkeypatch):
         raise AssertionError("HTTP request made")
 
     monkeypatch.setattr(client.urllib.request, "urlopen", boom)
-    for bad in ["Gmail!", "Gmail", "gmail/x", "../admin", "gmail\n", "", 7]:
+    for bad in ["Gmail!", "Gmail", "gmail/x", "../admin", "gmail\n", " ", 7]:
         out = json.loads(client.discovery(integration=bad))
         assert out == {"ok": False, "error": "invalid_integration", "requested": bad}
     assert server.requests == []
+
+
+def test_discovery_empty_integration_is_first_level(server):
+    for empty in ["", None]:
+        assert json.loads(client.discovery(integration=empty)) == stub_server.CATALOGUE
+    assert stub_server.paths(server) == ["/v1/discovery/integrations"] * 2
 
 
 def test_discovery_integration_text(server):
@@ -71,6 +77,16 @@ def test_call_invalid_name_makes_no_request(server, monkeypatch):
     for bad in ["Gmail.send", "gmail", "gmail..send", "../admin", "", None, "gmail.elizeu.send/x"]:
         out = json.loads(client.call(bad, {}))
         assert out == {"ok": False, "error": "invalid_method_name", "requested": bad}
+    assert server.requests == []
+
+
+def test_call_name_with_trailing_newline_makes_no_request(server, monkeypatch):
+    def boom(*a, **k):
+        raise AssertionError("HTTP request made")
+
+    monkeypatch.setattr(client.urllib.request, "urlopen", boom)
+    out = json.loads(client.call("gmail.elizeu.send\n", {}))
+    assert out == {"ok": False, "error": "invalid_method_name", "requested": "gmail.elizeu.send\n"}
     assert server.requests == []
 
 

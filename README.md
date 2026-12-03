@@ -19,10 +19,12 @@ hermes micp status   # same as /micp in a session
 
 ### `micp_discovery`
 
-Lists the integrations and accounts the credential can call.
+Lists what the credential can call, in two levels.
+
+Without arguments, the integrations and how many methods each account has:
 
 ```json
-{ "target": "json" }
+{}
 ```
 
 ```json
@@ -35,7 +37,30 @@ Lists the integrations and accounts the credential can call.
 }
 ```
 
-`"target": "text"` returns the server's plain-text projection instead.
+With `integration`, the methods of that integration, with their input and output schemas:
+
+```json
+{ "integration": "gmail" }
+```
+
+```json
+{
+  "micp": "0.3",
+  "integration": "gmail",
+  "methods": [
+    { "name": "gmail.elizeu.send", "description": "Send one email.",
+      "input_schema": { "type": "object", "required": ["to", "subject", "body"],
+                        "properties": { "to": { "type": "string" }, "subject": { "type": "string" },
+                                        "body": { "type": "string" } } },
+      "output_schema": { "type": "object",
+                         "properties": { "sent": { "type": "boolean" }, "message_id": { "type": "string" } } } }
+  ]
+}
+```
+
+`"target": "text"` returns the server's plain-text projection instead, at either level.
+`integration` must match `^[a-z0-9_]+$`; otherwise the tool returns `invalid_integration`
+without calling the server.
 
 ### `micp_call`
 

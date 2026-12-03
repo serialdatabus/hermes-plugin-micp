@@ -12,8 +12,8 @@ except ImportError:  # loaded outside a package (pytest collecting the repo root
 
 def _discovery_handler(args, **kwargs):
     try:
-        target = (args or {}).get("target") or "json"
-        return client.discovery(target)
+        args = args or {}
+        return client.discovery(args.get("target") or "json", args.get("integration"))
     except Exception as exc:
         return json.dumps({"ok": False, "error": "client_error", "message": type(exc).__name__})
 

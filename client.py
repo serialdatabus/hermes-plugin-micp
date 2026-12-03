@@ -12,8 +12,8 @@ import urllib.error
 import urllib.request
 
 TIMEOUT = 15
-METHOD_NAME = re.compile(r"^[a-z0-9_]+(\.[a-z0-9_]+)+$")
-INTEGRATION_NAME = re.compile(r"^[a-z0-9_]+$")
+METHOD_NAME = re.compile(r"[a-z0-9_]+(\.[a-z0-9_]+)+")
+INTEGRATION_NAME = re.compile(r"[a-z0-9_]+")
 
 
 def _config():
@@ -74,11 +74,12 @@ def _failure(exc):
 
 def discovery(target="json", integration=None):
     """GET /v1/discovery/integrations, or /v1/discovery/integrations/{integration}
-    for one integration's methods. Returns the server's answer unchanged."""
+    for one integration's methods. An empty integration counts as absent.
+    Returns the server's answer unchanged."""
     _, token = _config()
     try:
         path = "/v1/discovery/integrations"
-        if integration is not None:
+        if integration is not None and integration != "":
             if not isinstance(integration, str) or not INTEGRATION_NAME.fullmatch(integration):
                 return _dump({"ok": False, "error": "invalid_integration", "requested": integration}, token)
             path += "/" + integration
@@ -95,7 +96,7 @@ def call(tool, input=None):
     """POST /v1/call/{tool}. Returns the server's envelope unchanged."""
     _, token = _config()
     try:
-        if not isinstance(tool, str) or not METHOD_NAME.match(tool):
+        if not isinstance(tool, str) or not METHOD_NAME.fullmatch(tool):
             return _dump({"ok": False, "error": "invalid_method_name", "requested": tool}, token)
         if input is None:
             input = {}

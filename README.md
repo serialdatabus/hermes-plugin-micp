@@ -47,13 +47,20 @@ With `integration`, the methods of that integration, with their input and output
 {
   "micp": "0.3",
   "integration": "gmail",
-  "methods": [
-    { "name": "gmail.elizeu.send", "description": "Send one email.",
-      "input_schema": { "type": "object", "required": ["to", "subject", "body"],
-                        "properties": { "to": { "type": "string" }, "subject": { "type": "string" },
-                                        "body": { "type": "string" } } },
-      "output_schema": { "type": "object",
-                         "properties": { "sent": { "type": "boolean" }, "message_id": { "type": "string" } } } }
+  "description": "Send and read mail through a Google account.",
+  "accounts": [
+    {
+      "account": "elizeu",
+      "methods": [
+        { "name": "gmail.elizeu.send",
+          "description": "Send a message from this account.",
+          "input":  { "to":      { "type": "email", "required": true },
+                      "subject": { "type": "text",  "required": true, "max": 200 },
+                      "body":    { "type": "text",  "required": true } },
+          "output": { "sent":       { "type": "boolean", "expected": true },
+                      "message_id": { "type": "text" } } }
+      ]
+    }
   ]
 }
 ```

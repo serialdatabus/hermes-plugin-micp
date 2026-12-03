@@ -41,7 +41,7 @@ def register(ctx):
         schema=schemas.MICP_DISCOVERY,
         handler=_discovery_handler,
         requires_env=env,
-        description="List MICP integrations",
+        description=schemas.MICP_DISCOVERY["description"],
     )
     ctx.register_tool(
         name="micp_call",

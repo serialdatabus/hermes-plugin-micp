@@ -1,7 +1,5 @@
 # hermes-plugin-micp
 
-<img src="avatar.jpg" alt="Elizeu Carlos" width="140" align="right">
-
 A Hermes Agent plugin that connects Hermes to an [MICP](https://micpprotocol.com) server.
 
 MICP is a protocol for calling real integrations (Gmail, GitHub, Stripe) through a server that holds

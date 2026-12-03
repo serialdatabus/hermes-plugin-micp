@@ -1,6 +1,12 @@
 # hermes-plugin-micp
 
-A Hermes Agent plugin that connects Hermes to an MICP server. Protocol: https://micpprotocol.com
+<img src="profile.jpg" alt="Elizeu Carlos" width="120" align="right">
+
+A Hermes Agent plugin that connects Hermes to an [MICP](https://micpprotocol.com) server.
+
+MICP is a protocol for calling real integrations (Gmail, GitHub, Stripe) through a server that holds
+the credentials. An agent asks what it can call, then calls it by name. It never sees a token, a host
+or an endpoint. This plugin gives Hermes the two tools it needs to do that.
 
 ## Install
 
@@ -91,6 +97,8 @@ Errors come back as `{"ok": false, "error": ...}`: the server's error, `invalid_
 - It does not create one tool per method: two tools, whatever the catalogue size.
 
 ## Author
+
+<img src="profile.jpg" alt="Elizeu Carlos" width="160">
 
 Elizeu Carlos, senior software engineer
 - LinkedIn: https://www.linkedin.com/in/elizeu-carlos-618941121

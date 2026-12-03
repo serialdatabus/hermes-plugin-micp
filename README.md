@@ -1,0 +1,70 @@
+# hermes-plugin-micp
+
+A Hermes Agent plugin that connects Hermes to an MICP server. Protocol: https://micpprotocol.com
+
+## Install
+
+```bash
+hermes plugins install serialdatabus/hermes-plugin-micp --enable
+```
+
+## Setup
+
+```bash
+hermes micp setup    # asks for MICP_URL and MICP_TOKEN, tests them, saves to ~/.hermes/.env
+hermes micp status   # same as /micp in a session
+```
+
+## Tools
+
+### `micp_discovery`
+
+Lists the integrations and accounts the credential can call.
+
+```json
+{ "target": "json" }
+```
+
+```json
+{
+  "micp": "0.3",
+  "integrations": [
+    { "integration": "gmail", "description": "Send and read mail through a Google account.",
+      "accounts": [ { "account": "elizeu", "methods": 2 } ] }
+  ]
+}
+```
+
+`"target": "text"` returns the server's plain-text projection instead.
+
+### `micp_call`
+
+Calls one method by its `integration.account.method` name.
+
+```json
+{ "tool": "gmail.elizeu.send", "input": { "to": "a@b.pt", "subject": "Olá", "body": "Olá" } }
+```
+
+```json
+{ "ok": true, "output": { "sent": true, "message_id": "18c2f..." } }
+```
+
+Errors come back as `{"ok": false, "error": ...}`: the server's error, `invalid_method_name`
+(checked before any request), `unreachable` (network or 15 s timeout), with `status` on HTTP errors.
+
+## What it does not do
+
+- It does not store secrets: the token stays in `MICP_TOKEN` and never appears in tool output.
+- It does not talk to providers: every call goes to the MICP server, which holds the credentials.
+- It does not create one tool per method: two tools, whatever the catalogue size.
+
+## Author
+
+Elizeu Carlos, senior software engineer
+- LinkedIn: https://www.linkedin.com/in/elizeu-carlos-618941121
+- Email: elizeucarlos@gmail.com
+- Site: https://elizeucarlos.dev
+
+## License
+
+Proprietary. All rights reserved. See [LICENSE](LICENSE).

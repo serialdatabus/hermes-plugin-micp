@@ -1,0 +1,9 @@
+name: micp
+version: "0.1.0"
+description: Call MICP integrations through two tools (discovery and call).
+provides_tools:
+  - micp_discovery
+  - micp_call
+requires_env:
+  - MICP_URL
+  - MICP_TOKEN

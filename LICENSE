@@ -1,0 +1,40 @@
+MICP — Managed Integration & Credential Protocol
+Copyright (c) 2026 Elizeu Carlos. All rights reserved.
+
+NOTICE OF COPYRIGHT AND TERMS OF USE
+
+This document, its text, its figures and its diagrams (the "Work") are the
+exclusive property of Elizeu Carlos.
+
+No part of the Work may be reproduced, distributed, published, transmitted,
+displayed, modified, translated, adapted, or incorporated into any other work,
+in any form or by any means, without the prior written permission of the
+copyright holder.
+
+Permitted without prior permission:
+
+  1. Reading and studying the Work.
+  2. Brief quotation (up to 150 words) for the purpose of review, commentary,
+     criticism or academic citation, provided the source and author are
+     clearly identified and a link to https://micpprotocol.com is included.
+  3. Linking to the Work without reproducing its content.
+
+Not permitted without prior written permission:
+
+  1. Copying or republishing the Work, in whole or in substantial part.
+  2. Creating derivative works, translations, or modified versions.
+  3. Using the Work, or the name "MICP" / "Managed Integration & Credential
+     Protocol", to endorse or promote a product or service.
+  4. Commercial redistribution in any form.
+
+IMPLEMENTING THE PROTOCOL
+
+Independent implementations of the protocol are not covered by this notice and
+require a separate licence. Requests: hello@micpprotocol.com
+
+THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHOR BE LIABLE
+FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE USE OF THE WORK.
+
+For permission requests: hello@micpprotocol.com

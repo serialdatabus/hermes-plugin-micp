@@ -90,6 +90,23 @@ Calls one method by its `integration.account.method` name.
 Errors come back as `{"ok": false, "error": ...}`: the server's error, `invalid_method_name`
 (checked before any request), `unreachable` (network or 15 s timeout), with `status` on HTTP errors.
 
+## The protocol
+
+This plugin follows [MICP v0.3 draft](https://micpprotocol.com), the specification that lives in
+[serialdatabus/micp-protocol](https://github.com/serialdatabus/micp-protocol):
+
+- the paper: https://micpprotocol.com (nine sections, seven figures)
+- the pack format, field by field: https://micpprotocol.com/pack-format
+- the discovery endpoints: `spec/MICP-discovery.pdf` in the protocol repository
+- the PDF: `spec/MICP-v0.2.pdf`
+
+Two things to know before you point it at a server:
+
+- the plugin speaks the **two-level** discovery (`/v1/discovery/integrations` and
+  `/v1/discovery/integrations/{name}`). A server that still answers the older single endpoint
+  will fail the second call, and the tool says so.
+- it needs nothing else. No MCP, no OAuth, no SDK: one URL, one token, two tools.
+
 ## What it does not do
 
 - It does not store secrets: the token stays in `MICP_TOKEN` and never appears in tool output.

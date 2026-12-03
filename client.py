@@ -13,6 +13,7 @@ import urllib.request
 
 TIMEOUT = 15
 METHOD_NAME = re.compile(r"^[a-z0-9_]+(\.[a-z0-9_]+)+$")
+INTEGRATION_NAME = re.compile(r"^[a-z0-9_]+$")
 
 
 def _config():
@@ -71,14 +72,20 @@ def _failure(exc):
     return {"ok": False, "error": "client_error", "message": str(exc)}
 
 
-def discovery(target="json"):
-    """GET /v1/discovery/integrations. Returns the server's answer unchanged."""
+def discovery(target="json", integration=None):
+    """GET /v1/discovery/integrations, or /v1/discovery/integrations/{integration}
+    for one integration's methods. Returns the server's answer unchanged."""
     _, token = _config()
     try:
+        path = "/v1/discovery/integrations"
+        if integration is not None:
+            if not isinstance(integration, str) or not INTEGRATION_NAME.fullmatch(integration):
+                return _dump({"ok": False, "error": "invalid_integration", "requested": integration}, token)
+            path += "/" + integration
         if target == "text":
-            _, text = _request("GET", "/v1/discovery/integrations?target=text")
+            _, text = _request("GET", path + "?target=text")
             return _scrub(text, token)
-        _, text = _request("GET", "/v1/discovery/integrations")
+        _, text = _request("GET", path)
         return _dump(json.loads(text), token)
     except Exception as exc:
         return _dump(_failure(exc), token)

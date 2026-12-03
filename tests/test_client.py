@@ -34,6 +34,28 @@ def test_discovery_text(server):
     assert server.requests[-1] == ("GET", "/v1/discovery/integrations?target=text")
 
 
+def test_discovery_integration(server):
+    assert json.loads(client.discovery(integration="gmail")) == stub_server.GMAIL
+    assert stub_server.paths(server) == ["/v1/discovery/integrations/gmail"]
+
+
+def test_discovery_invalid_integration_makes_no_request(server, monkeypatch):
+    def boom(*a, **k):
+        raise AssertionError("HTTP request made")
+
+    monkeypatch.setattr(client.urllib.request, "urlopen", boom)
+    for bad in ["Gmail!", "Gmail", "gmail/x", "../admin", "gmail\n", "", 7]:
+        out = json.loads(client.discovery(integration=bad))
+        assert out == {"ok": False, "error": "invalid_integration", "requested": bad}
+    assert server.requests == []
+
+
+def test_discovery_integration_text(server):
+    out = client.discovery("text", integration="gmail")
+    assert out == stub_server.GMAIL_TEXT
+    assert stub_server.paths(server) == ["/v1/discovery/integrations/gmail?target=text"]
+
+
 def test_call_ok(server):
     out = json.loads(client.call("clock.lisboa.now", {}))
     assert out["ok"] is True
@@ -70,6 +92,8 @@ def test_token_never_in_output(server, monkeypatch):
     outputs = [
         client.discovery(),
         client.discovery("text"),
+        client.discovery(integration="gmail"),
+        client.discovery(integration=token),
         client.call("clock.lisboa.now", {"echo": token}),
         client.call("clock.lisboa.later", {}),
         client.call("bad name", {}),

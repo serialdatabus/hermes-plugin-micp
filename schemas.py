@@ -1,12 +1,18 @@
 MICP_DISCOVERY = {
     "name": "micp_discovery",
     "description": (
-        "List the integrations and accounts this credential can call. "
-        "Call this before the first micp_call in a conversation."
+        "List what this credential can call. Without arguments it lists the integrations "
+        "and how many methods each account has. With integration='name' it returns the "
+        "methods of that integration, with their input and output schemas. "
+        "Call it before micp_call, and never invent a method name."
     ),
     "parameters": {
         "type": "object",
         "properties": {
+            "integration": {
+                "type": "string",
+                "description": "Integration name from the first level, e.g. gmail. Omit to list integrations.",
+            },
             "target": {
                 "type": "string",
                 "enum": ["json", "text"],

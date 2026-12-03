@@ -27,6 +27,33 @@ CATALOGUE_TEXT = (
     "gmail   Send and read mail through a Google account.   [elizeu:2 support:3]\n"
 )
 
+GMAIL = {
+    "micp": "0.3",
+    "integration": "gmail",
+    "description": "Send and read mail through a Google account.",
+    "methods": [
+        {
+            "name": "gmail.elizeu.send",
+            "description": "Send one email.",
+            "input_schema": {
+                "type": "object",
+                "properties": {
+                    "to": {"type": "string"},
+                    "subject": {"type": "string"},
+                    "body": {"type": "string"},
+                },
+                "required": ["to", "subject", "body"],
+            },
+            "output_schema": {
+                "type": "object",
+                "properties": {"sent": {"type": "boolean"}, "message_id": {"type": "string"}},
+            },
+        }
+    ],
+}
+
+GMAIL_TEXT = "gmail.elizeu.send   Send one email.   (to, subject, body) -> (sent, message_id)\n"
+
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
@@ -54,6 +81,10 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, CATALOGUE)
         elif self.path == "/v1/discovery/integrations?target=text":
             self._send(200, CATALOGUE_TEXT, "text/plain; charset=utf-8")
+        elif self.path == "/v1/discovery/integrations/gmail":
+            self._send(200, GMAIL)
+        elif self.path == "/v1/discovery/integrations/gmail?target=text":
+            self._send(200, GMAIL_TEXT, "text/plain; charset=utf-8")
         else:
             self._send(404, {"ok": False, "error": "not_found"})
 
@@ -71,6 +102,11 @@ class Handler(BaseHTTPRequestHandler):
 def start():
     """Start on a free port in a background thread. Returns the server."""
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-    server.requests = []
+    server.requests = []  # (method, path) of every request, in order
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server
+
+
+def paths(server):
+    """Paths requested so far, in order."""
+    return [path for _, path in server.requests]

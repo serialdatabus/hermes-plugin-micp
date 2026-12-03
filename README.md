@@ -1,6 +1,6 @@
 # hermes-plugin-micp
 
-<img src="profile.jpg" alt="Elizeu Carlos" width="120" align="right">
+<img src="avatar.jpg" alt="Elizeu Carlos" width="140" align="right">
 
 A Hermes Agent plugin that connects Hermes to an [MICP](https://micpprotocol.com) server.
 
